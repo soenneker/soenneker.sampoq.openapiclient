@@ -1,0 +1,1017 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sampoq API",
+    "description": "Financial data collection \u002B analysis engine.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/datasets/supply-chain": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Supply Chain Manifest",
+        "description": "Describe the current snapshot: size, coverage, licence, download URLs.\n\nThe counts are computed with the same cutoff the dumps use, so the manifest\ncannot advertise rows the file does not contain.",
+        "operationId": "supply_chain_manifest_datasets_supply_chain_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetManifest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/datasets/supply-chain.csv": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Supply Chain Csv",
+        "description": "The whole snapshot as CSV. No auth, no key, no quota.",
+        "operationId": "supply_chain_csv_datasets_supply_chain_csv_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/datasets/supply-chain.jsonl": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Supply Chain Jsonl",
+        "description": "The same snapshot as newline-delimited JSON, for streaming consumers.",
+        "operationId": "supply_chain_jsonl_datasets_supply_chain_jsonl_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "tags": [
+          "data-api"
+        ],
+        "summary": "Get Usage",
+        "description": "The calling key\u0027s quota state. Counts against the quota like any call.",
+        "operationId": "get_usage_v1_usage_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/supply-chain": {
+      "get": {
+        "tags": [
+          "data-api"
+        ],
+        "summary": "List Supply Chain",
+        "description": "Bulk export of the 10-K supply-chain graph \u2014 the flagship dataset.\n\nUnfiltered and paged, this walks the entire graph; \u0060\u0060ticker\u0060\u0060 narrows it to\none filer. Ordered by (source ticker, related name) so paging is stable \u2014\nan unordered offset query silently repeats and skips rows between pages.",
+        "operationId": "list_supply_chain_v1_supply_chain_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter to one filer\u0027s edges.",
+              "title": "Ticker"
+            },
+            "description": "Filter to one filer\u0027s edges."
+          },
+          {
+            "name": "relation_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(customer|supplier)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Relation Type"
+            }
+          },
+          {
+            "name": "resolved_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only edges whose counterparty resolves to a company.",
+              "default": false,
+              "title": "Resolved Only"
+            },
+            "description": "Only edges whose counterparty resolves to a company."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgePage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/companies": {
+      "get": {
+        "tags": [
+          "data-api"
+        ],
+        "summary": "List Companies",
+        "description": "The tracked universe, largest first \u2014 for sizing a job or syncing a mirror.",
+        "operationId": "list_companies_v1_companies_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sector",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sector"
+            }
+          },
+          {
+            "name": "has_filing_read",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only companies with (or without) an extracted 10-K.",
+              "title": "Has Filing Read"
+            },
+            "description": "Only companies with (or without) an extracted 10-K."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/filings/{ticker}/read": {
+      "get": {
+        "tags": [
+          "data-api"
+        ],
+        "summary": "Get Filing Read",
+        "description": "The complete structured read of a company\u0027s latest 10-K.\n\n404 distinguishes \u0022no such ticker\u0022 from \u0022nothing extracted yet\u0022 \u2014 a client\nsyncing thousands of companies needs to tell a bad symbol from a gap in\ncoverage, and one generic 404 for both makes that impossible.",
+        "operationId": "get_filing_read_v1_filings__ticker__read_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ticker"
+            }
+          },
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__api__routes__data_api__FilingReadOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CompanyPage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/app__api__routes__data_api__CompanyOut"
+            },
+            "type": "array",
+            "title": "Companies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "companies"
+        ],
+        "title": "CompanyPage"
+      },
+      "DatasetColumn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "description"
+        ],
+        "title": "DatasetColumn"
+      },
+      "DatasetManifest": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "coverage_through": {
+            "type": "string",
+            "format": "date",
+            "title": "Coverage Through"
+          },
+          "total_rows": {
+            "type": "integer",
+            "title": "Total Rows"
+          },
+          "resolved_rows": {
+            "type": "integer",
+            "title": "Resolved Rows"
+          },
+          "companies_covered": {
+            "type": "integer",
+            "title": "Companies Covered"
+          },
+          "rows_recent": {
+            "type": "integer",
+            "title": "Rows Recent"
+          },
+          "distinct_related_names": {
+            "type": "integer",
+            "title": "Distinct Related Names"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "licence_url": {
+            "type": "string",
+            "title": "Licence Url"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          },
+          "csv_url": {
+            "type": "string",
+            "title": "Csv Url"
+          },
+          "jsonl_url": {
+            "type": "string",
+            "title": "Jsonl Url"
+          },
+          "live_api_url": {
+            "type": "string",
+            "title": "Live Api Url"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetColumn"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "version",
+          "coverage_through",
+          "total_rows",
+          "resolved_rows",
+          "companies_covered",
+          "rows_recent",
+          "distinct_related_names",
+          "licence",
+          "licence_url",
+          "attribution",
+          "csv_url",
+          "jsonl_url",
+          "live_api_url",
+          "columns",
+          "generated_at"
+        ],
+        "title": "DatasetManifest",
+        "description": "Machine-readable description of the current snapshot.\n\nServes double duty: it powers the /datasets page and is the thing a data\ncatalogue (Kaggle, HuggingFace, data.world) can be pointed at, so it carries\nthe licence and attribution rather than assuming a human read the page."
+      },
+      "EdgeOut": {
+        "properties": {
+          "source_ticker": {
+            "type": "string",
+            "title": "Source Ticker"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "relation_type": {
+            "type": "string",
+            "title": "Relation Type"
+          },
+          "related_name": {
+            "type": "string",
+            "title": "Related Name"
+          },
+          "related_ticker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Ticker"
+          },
+          "filing_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filing Date"
+          },
+          "collected_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_ticker",
+          "source_name",
+          "relation_type",
+          "related_name"
+        ],
+        "title": "EdgeOut",
+        "description": "One directed supply-chain edge, as named in a filing.\n\n\u0060\u0060related_ticker\u0060\u0060 is null when the counterparty doesn\u0027t resolve to a company\nin our universe (very common for foreign suppliers \u2014 TSMC, Foxconn, Samsung).\nThe name is still returned: an unresolved edge is data, not noise."
+      },
+      "EdgePage": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeOut"
+            },
+            "type": "array",
+            "title": "Edges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "edges"
+        ],
+        "title": "EdgePage"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "UsageOut": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "key_prefix": {
+            "type": "string",
+            "title": "Key Prefix"
+          },
+          "quota_per_day": {
+            "type": "integer",
+            "title": "Quota Per Day"
+          },
+          "used_today": {
+            "type": "integer",
+            "title": "Used Today"
+          },
+          "remaining_today": {
+            "type": "integer",
+            "title": "Remaining Today"
+          },
+          "resets_at": {
+            "type": "string",
+            "title": "Resets At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan",
+          "key_prefix",
+          "quota_per_day",
+          "used_today",
+          "remaining_today",
+          "resets_at"
+        ],
+        "title": "UsageOut",
+        "description": "The caller\u0027s own quota state \u2014 the endpoint every client polls first."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "app__api__routes__data_api__CompanyOut": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exchange"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "market_cap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Cap"
+          },
+          "has_filing_read": {
+            "type": "boolean",
+            "title": "Has Filing Read",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "name"
+        ],
+        "title": "CompanyOut"
+      },
+      "app__api__routes__data_api__FilingReadOut": {
+        "properties": {
+          "ticker": {
+            "type": "string",
+            "title": "Ticker"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "filing_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filing Date"
+          },
+          "accession_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accession Number"
+          },
+          "filing_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filing Url"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "business_overview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Overview"
+          },
+          "management_sentiment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Management Sentiment"
+          },
+          "sentiment_rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sentiment Rationale"
+          },
+          "forward_guidance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forward Guidance"
+          },
+          "key_risks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Key Risks",
+            "default": []
+          },
+          "key_customers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Key Customers",
+            "default": []
+          },
+          "key_suppliers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Key Suppliers",
+            "default": []
+          },
+          "capex_plans": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Capex Plans",
+            "default": []
+          },
+          "off_balance_sheet_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Off Balance Sheet Summary"
+          },
+          "off_balance_sheet_items": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Off Balance Sheet Items",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "ticker",
+          "name"
+        ],
+        "title": "FilingReadOut",
+        "description": "The **full** structured read of one 10-K \u2014 the gated fields included.\n\nThis is the paid product: the public web page shows an overview, a sentiment\nand three risks, whereas a key holder gets every risk, the forward guidance,\nthe CapEx plans and the off-balance-sheet reading."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.sampoq.com"
+    }
+  ]
+}
